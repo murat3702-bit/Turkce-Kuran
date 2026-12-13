@@ -1,7 +1,11 @@
-plugins { id 'com.android.application' }
+plugins {
+    id 'com.android.application'
+}
+
 android {
     namespace 'com.mb.turkcekuran.app'
     compileSdk 34
+
     defaultConfig {
         applicationId 'com.mb.turkcekuran.app'
         minSdk 24
@@ -9,7 +13,51 @@ android {
         versionCode 17
         versionName "2.27"
     }
-    buildTypes { release { minifyEnabled false } }
-    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
-    androidResources { noCompress 'html' }
+
+    // Sadece Türkçe (tr) kaynaklarını APK içine dahil et + HTML sıkıştırmasını kapat
+    androidResources {
+        localeFilters += ['tr']
+        noCompress 'html'
+    }
+
+    // Çıktı APK dosyasını sürüm numarasına göre isimlendir (TurkceKuran-v2.27-release.apk)
+    applicationVariants.all { variant ->
+        variant.outputs.all {
+            outputFileName = "TurkceKuran-v${defaultConfig.versionName}-${variant.buildType.name}.apk"
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    buildFeatures {
+        buildConfig true
+    }
+
+    packaging {
+        resources {
+            excludes += '/META-INF/{AL2.0,LGPL2.1}'
+        }
+    }
+}
+
+// Eski derleme çıktılarını ve APK önbelleğini temizleyen görev
+tasks.register('cleanApkCache', Delete) {
+    delete layout.buildDirectory.dir('outputs/apk')
+    delete layout.buildDirectory.dir('intermediates')
+}
+
+// Her release derlemesinden önce eski APK önbelleğini temizle
+tasks.matching { it.name == 'assembleRelease' }.configureEach {
+    dependsOn 'cleanApkCache'
 }
