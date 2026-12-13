@@ -12,19 +12,8 @@ android {
         targetSdk 34
         versionCode 17
         versionName "2.27"
-    }
 
-    // Sadece Türkçe (tr) kaynaklarını APK içine dahil et + HTML sıkıştırmasını kapat
-    androidResources {
-        localeFilters += ['tr']
-        noCompress 'html'
-    }
-
-    // Çıktı APK dosyasını sürüm numarasına göre isimlendir (TurkceKuran-v2.27-release.apk)
-    applicationVariants.all { variant ->
-        variant.outputs.all {
-            outputFileName = "TurkceKuran-v${defaultConfig.versionName}-${variant.buildType.name}.apk"
-        }
+        resConfigs "tr"
     }
 
     buildTypes {
@@ -44,20 +33,13 @@ android {
         buildConfig true
     }
 
+    androidResources {
+        noCompress 'html'
+    }
+
     packaging {
         resources {
             excludes += '/META-INF/{AL2.0,LGPL2.1}'
         }
     }
-}
-
-// Eski derleme çıktılarını ve APK önbelleğini temizleyen görev
-tasks.register('cleanApkCache', Delete) {
-    delete layout.buildDirectory.dir('outputs/apk')
-    delete layout.buildDirectory.dir('intermediates')
-}
-
-// Her release derlemesinden önce eski APK önbelleğini temizle
-tasks.matching { it.name == 'assembleRelease' }.configureEach {
-    dependsOn 'cleanApkCache'
 }
